@@ -34,6 +34,7 @@
 **Files:** 設定檔、`src/core/draft/{types,draft,cloth}.ts`、`tests/reference/reference.ts`、`tests/support/{random,forAll}.ts`、`tests/property/cloth.test.ts`、`.github/workflows/ci.yml`
 
 **Produces:**
+
 - `Draft`（見設計文件第 5 節）；`Cloth { warps; picks; stride; bits: Uint32Array }`
 - `computeCloth(d: Draft): Cloth`、`clothGet(c, warp, pick): boolean`、`clothSet(c, warp, pick, up): void`、`flipCloth(c): Cloth`
 - `getTie(d, treadle, shaft): boolean`、`withTie(d, treadle, shaft, up): Draft`
@@ -47,6 +48,7 @@
 **Files:** `src/core/derive/derive.ts`、`src/core/analyze/{floats,layers}.ts`、`src/core/yarn/yarn.ts`、`src/core/loom/{plan,fit}.ts` 與對應測試
 
 **Produces:**
+
 - `deriveFromCloth(c: Cloth, hint?: Draft): Structure`，`Structure = Pick<Draft,'threading'|'treadling'|'tieup'|'shaftCount'>`，片數與踏板數為最小值
 - `loomFit(d, loom): { usedShafts; usedTreadles; excessWarps: number[]; excessPicks: number[]; ok }`
 - `findFloats(c, limit): FloatReport`；`findLiftable(c): { warps: number[]; picks: number[] } | null`
@@ -61,6 +63,7 @@
 **Files:** `src/core/raster/{view,raster,overlay}.ts`、`tests/unit/raster.test.ts`
 
 **Produces:**
+
 - `View { scale; ox; oy; face: 'front'|'back' }`（scale 為每格裝置像素，≥1 時限整數）、`clampView`、`zoomSteps`
 - `rasterize(d, view, mode: 'structure'|'color', w, h, out: Uint8ClampedArray)`、`overlayMask(mask: Cloth, view, w, h, rgba, out)`
 
@@ -72,6 +75,7 @@
 **Files:** `src/core/draft/{edit,select}.ts`、`src/core/project/{project,json,samples}.ts`、`src/state/history.ts`
 
 **Produces:**
+
 - `paintCloth`、`resizeDraft`、`simplify`、`applyColorSequence`
 - `Selection { region; x0; y0; x1; y1 }`、`copy`、`paste → { draft; clipped }`、`repeat`、`mirror(d, sel, 'horizontal'|'vertical')`
 - `Project`、`toJson`、`fromJson → { ok: true; project } | { ok: false; error }`、`SAMPLES`（至少 6 個）
