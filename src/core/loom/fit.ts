@@ -8,6 +8,8 @@ export interface LoomFit {
   readonly excessWarps: number[]
   readonly excessPicks: number[]
   readonly ok: boolean
+  /** 數量放得下，但編號超過織機，要重新編號才能織。 */
+  readonly renumber: boolean
 }
 
 /** 保留使用根數最多的幾組，其餘標為超限，讓需要修改的紗最少。 */
@@ -39,5 +41,8 @@ export function loomFit(d: Structure, loom: Loom = STUDIO_LOOM): LoomFit {
     excessWarps: warps.items,
     excessPicks: picks.items,
     ok: warps.used <= loom.shafts && picks.used <= loom.treadles,
+    renumber:
+      (warps.used <= loom.shafts && d.threading.some((s) => s >= loom.shafts)) ||
+      (picks.used <= loom.treadles && d.treadling.some((t) => t >= loom.treadles)),
   }
 }

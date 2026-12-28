@@ -25,8 +25,8 @@ export function NumberField({
     setText(String(value))
     setError('')
   }, [value])
-  const commit = () => {
-    const v = text.trim() === '' ? Number.NaN : Number(text)
+  const v = text.trim() === '' ? Number.NaN : Number(text)
+  const check = (): boolean => {
     const problem = !Number.isFinite(v)
       ? '請輸入數字'
       : integer && !Number.isInteger(v)
@@ -35,7 +35,7 @@ export function NumberField({
           ? `請輸入 ${min} 到 ${max}`
           : (validate?.(v) ?? '')
     setError(problem)
-    if (!problem && v !== value) onCommit(v)
+    return problem === ''
   }
   return (
     <div className="field">
@@ -47,9 +47,12 @@ export function NumberField({
         aria-invalid={error !== ''}
         aria-describedby={`${id}-error`}
         onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
+        onBlur={() => {
+          if (check() && v !== value) onCommit(v)
+        }}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') commit()
+          // 正確時離開欄位並套用，方向鍵與藍牙踏板才會回到頁面。
+          if (e.key === 'Enter' && check()) e.currentTarget.blur()
         }}
       />
       <p id={`${id}-error`} className="bad" role="alert" hidden={!error}>

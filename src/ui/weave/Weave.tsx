@@ -30,26 +30,36 @@ export function Weave({ project, readOnly }: { project: Project; readOnly: boole
   const result = usePlan(project)
   const [progress, setProgress] = useState<Progress | null | undefined>(undefined)
   const [error, setError] = useState('')
-  useEffect(() => {
+  const load = useCallback(() => {
     getProgress(project.id).then(
-      (p) => setProgress(p ?? null),
-      (e) => {
-        setError(storageMessage(e))
-        setProgress(null)
+      (p) => {
+        setError('')
+        setProgress(p ?? null)
       },
+      (e) => setError(e instanceof Error ? e.message : String(e)),
     )
-  }, [project])
+  }, [project.id])
+  useEffect(load, [load])
   if (!result.ok) return <PlanProblems id={project.id} problems={result.problems} />
+  if (error)
+    return (
+      <main className="weave message">
+        <h1>還不能開始織</h1>
+        <p className="big" role="alert">
+          讀不到織布進度。為了不蓋掉原本的進度，請先重試，或重新整理頁面。（{error}）
+        </p>
+        <div className="row">
+          <button type="button" className="primary" onClick={load}>
+            重試
+          </button>
+          <a className="button" href={hrefFor({ page: 'editor', id: project.id })}>
+            回到設計
+          </a>
+        </div>
+      </main>
+    )
   if (progress === undefined) return null
-  return (
-    <WeaveSession
-      project={project}
-      plan={result.plan}
-      saved={progress}
-      readOnly={readOnly}
-      loadError={error}
-    />
-  )
+  return <WeaveSession project={project} plan={result.plan} saved={progress} readOnly={readOnly} />
 }
 
 /** 進入織布模式時，比對上次的進度與目前的設計，決定要不要提醒。 */
@@ -81,19 +91,17 @@ function WeaveSession({
   plan,
   saved,
   readOnly,
-  loadError,
 }: {
   project: Project
   plan: WeavingPlan
   saved: Progress | null
   readOnly: boolean
-  loadError: string
 }) {
   const initial = useMemo(() => compare(plan, saved), [plan, saved])
   const [pick, setPick] = useState(initial.pick)
   const [notice, setNotice] = useState(initial.notice)
   const [preparing, setPreparing] = useState(saved === null)
-  const [error, setError] = useState(loadError)
+  const [error, setError] = useState('')
   // 目標緯數立即更新、寫入依序排隊，連續快點時每一下都算數。
   const target = useRef(initial.pick)
   const queue = useRef<Promise<void>>(Promise.resolve())

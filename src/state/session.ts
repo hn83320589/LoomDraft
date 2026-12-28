@@ -144,6 +144,12 @@ export class EditorSession {
       this.store.set({ notice: '複製的內容不能貼在這一區。' })
       return
     }
+    const colors = this.state.history.present.palette.length
+    // 複製之後復原「新增顏色」，色號就不存在了。
+    if (clip.kind === 'colors' && clip.values.some((c) => c >= colors)) {
+      this.store.set({ notice: '複製的顏色已經不在色盤裡，不能貼上。' })
+      return
+    }
     const { draft, clipped } = paste(this.state.history.present, cell.region, cell, clip)
     this.commit(draft, clipped > 0 ? `超出邊界，有 ${clipped} 格沒有貼上。` : null)
     const width = clip.kind === 'cells' ? clip.width : clip.values.length

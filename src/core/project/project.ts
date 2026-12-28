@@ -15,6 +15,16 @@ export interface Project extends ProjectContent {
   readonly updatedAt: number
 }
 
+/** 織布進度，以及當時織布單的指紋；指紋為空字串代表沒有可比對的內容。 */
+export interface ProgressMark {
+  /** 目前要織的那一緯，從 0 開始。設計改短後可能超過總緯數。 */
+  readonly pick: number
+  /** 整份織布單的指紋。 */
+  readonly planPrint: string
+  /** 已經織好的部分（目前這一緯之前）的指紋。 */
+  readonly wovenPrint: string
+}
+
 export const DEFAULT_FLOAT_LIMIT = 5
 export const MAX_NAME = 80
 

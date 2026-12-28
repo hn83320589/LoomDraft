@@ -140,11 +140,20 @@ export function paste(d: Draft, region: Region, at: { x: number; y: number }, cl
   if (!clipFits(clip, region)) throw new TypeError('複製的內容不能貼在這一區')
   if (clip.kind !== 'cells')
     return writeThreads(d, region as ThreadArray, alongX(region) ? at.x : at.y, clip.values)
-  return writeCells(
-    d,
-    region as 'cloth' | 'tieup',
-    clip.cells.map((on, i) => [at.x + (i % clip.width), at.y + Math.floor(i / clip.width), on] as const),
-  )
+  return writeCells(d, region as 'cloth' | 'tieup', tile(clip, at.x, at.y, clip.width, clip.height))
+}
+
+/** 逐格產生，不先建立整個清單；整塊布可達一千萬格。 */
+function* tile(
+  clip: Extract<Clip, { kind: 'cells' }>,
+  x0: number,
+  y0: number,
+  width: number,
+  height: number,
+): Generator<readonly [number, number, boolean]> {
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      yield [x0 + x, y0 + y, clip.cells[(y % clip.height) * clip.width + (x % clip.width)]]
 }
 
 /** 把選取範圍往右、往上重複。需要時延伸布面，超過上限的部分裁掉。 */
@@ -153,11 +162,11 @@ export function repeat(d: Draft, s: Selection, timesX: number, timesY: number): 
   if (clip.kind !== 'cells') {
     const times = alongX(s.region) ? timesX : timesY
     const [from] = threadRange(s)
-    const values = Array.from(
-      { length: clip.values.length * times },
-      (_, i) => clip.values[i % clip.values.length],
-    )
-    return writeThreads(grow(d, s.region, from + values.length), s.region as ThreadArray, from, values)
+    const wanted = clip.values.length * times
+    const length = Math.min(wanted, (alongX(s.region) ? MAX_WARPS : MAX_PICKS) - from)
+    const values = Array.from({ length }, (_, i) => clip.values[i % clip.values.length])
+    const { draft } = writeThreads(grow(d, s.region, from + length), s.region as ThreadArray, from, values)
+    return { draft, clipped: wanted - length }
   }
   const width = clip.width * timesX
   const height = clip.height * timesY
@@ -169,12 +178,12 @@ export function repeat(d: Draft, s: Selection, timesX: number, timesY: number): 
           Math.min(MAX_PICKS, Math.max(d.treadling.length, s.y0 + height)),
         )
       : d
-  const entries = Array.from({ length: width * height }, (_, i) => {
-    const x = i % width
-    const y = Math.floor(i / width)
-    return [s.x0 + x, s.y0 + y, clip.cells[(y % clip.height) * clip.width + (x % clip.width)]] as const
-  })
-  return writeCells(target, s.region as 'cloth' | 'tieup', entries)
+  // 先裁到區域內再產生格子；倍數很大時，裁掉的部分可能有數億格。
+  const size = regionSize(target, s.region)
+  const w = Math.min(width, size.width - s.x0)
+  const h = Math.min(height, size.height - s.y0)
+  const { draft } = writeCells(target, s.region as 'cloth' | 'tieup', tile(clip, s.x0, s.y0, w, h))
+  return { draft, clipped: width * height - w * h }
 }
 
 function grow(d: Draft, region: Region, length: number): Draft {

@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MAX_PICKS, MAX_WARPS } from '../../core/draft/types'
 import { fromJson } from '../../core/project/json'
-import { cleanName, type Project, type ProjectContent } from '../../core/project/project'
+import { cleanName, type ProgressMark, type Project, type ProjectContent } from '../../core/project/project'
 import { blankContent, SAMPLES } from '../../core/project/samples'
 import { decodeText } from '../../io/decode'
-import { deleteProject, listBackups, listProgress, listProjects, storageMessage } from '../../storage/db'
+import {
+  deleteProject,
+  getProject,
+  listBackups,
+  listProgress,
+  listProjects,
+  storageMessage,
+} from '../../storage/db'
 import { ClothPreview } from '../ClothPreview'
 import { createProject, exportJson, REPO_URL } from '../files'
 import { formatTime } from '../format'
@@ -36,9 +43,9 @@ export function Home() {
   }, [])
   useEffect(() => void refresh(), [refresh])
 
-  const open = async (content: ProjectContent, pick?: number) => {
+  const open = async (content: ProjectContent, progress?: ProgressMark) => {
     try {
-      navigate({ page: 'editor', id: await createProject(content, pick) })
+      navigate({ page: 'editor', id: await createProject(content, progress) })
     } catch (e) {
       setError(storageMessage(e))
     }
@@ -49,7 +56,7 @@ export function Home() {
     const { text, warning } = decodeText(new Uint8Array(await file.arrayBuffer()))
     if (text.trimStart().startsWith('{')) {
       const r = fromJson(text)
-      if (r.ok) await open(r.content, r.pick)
+      if (r.ok) await open(r.content, r.progress)
       else setError(`無法匯入「${file.name}」：${r.error}`)
     } else setWif({ text, warning })
   }
@@ -170,6 +177,13 @@ function ProjectCard({
       .then(onChange)
       .catch((e) => onError(storageMessage(e)))
   }
+  /** 開著首頁時，專案可能已在另一個分頁修改，所以先重新讀取。 */
+  const withLatest = (work: (latest: Project) => Promise<unknown>) =>
+    attempt(async () => {
+      const latest = await getProject(p.id)
+      if (latest) await work(latest)
+      else onError('這個專案已經在另一個分頁刪除。')
+    })
   const picks = p.draft.treadling.length
   return (
     <li>
@@ -196,15 +210,24 @@ function ProjectCard({
         <a className="button" href={hrefFor({ page: 'weave', id: p.id })}>
           織布
         </a>
-        <button type="button" onClick={() => attempt(() => exportJson(p))}>
+        <button
+          type="button"
+          onClick={() =>
+            withLatest(async (latest) => {
+              const notice = await exportJson(latest)
+              if (notice) onError(notice)
+            })
+          }
+        >
           匯出 JSON
         </button>
         <button
           type="button"
-          onClick={() => {
-            const { id: _id, createdAt: _c, updatedAt: _u, ...content } = p
-            attempt(() => createProject({ ...content, name: cleanName(`${p.name} 副本`) }))
-          }}
+          onClick={() =>
+            withLatest(({ id: _id, createdAt: _c, updatedAt: _u, ...content }) =>
+              createProject({ ...content, name: cleanName(`${content.name} 副本`) }),
+            )
+          }
         >
           複製
         </button>

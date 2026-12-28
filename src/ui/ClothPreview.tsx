@@ -31,7 +31,12 @@ export function ClothPreview({
     const picks = draft.treadling.length
     const scale = snapScale(Math.min(8 * dpr, Math.max(w / warps, h / picks)), Math.ceil)
     const view = clampView({ scale, ox: 0, oy: picks, face: 'front' }, warps, picks, w, h)
-    rasterize(draft, view, mode, w, h, image.data)
+    try {
+      rasterize(draft, view, mode, w, h, image.data)
+    } catch (e) {
+      // 一個損壞的專案只留下空白縮圖，不能讓整個專案清單打不開。
+      console.error('預覽圖繪製失敗', e)
+    }
     ctx.putImageData(image, 0, 0)
   }, [draft, mode, width, height])
   return (

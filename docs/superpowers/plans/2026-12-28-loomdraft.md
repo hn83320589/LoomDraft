@@ -108,4 +108,4 @@
 
 ### Task 8: 效能、README、部署、驗收
 
-- [ ] `npm run bench` 量測 1,000 × 3,000；截圖；README；LICENSE；CI 綠燈；GitHub Pages 線上可用；逐項核對 16 條驗收標準
+- [x] `npm run bench` 量測 1,000 × 3,000；截圖；README；LICENSE；CI 綠燈；GitHub Pages 線上可用；逐項核對 16 條驗收標準

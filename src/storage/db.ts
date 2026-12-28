@@ -1,15 +1,9 @@
 import { type DBSchema, type IDBPDatabase, openDB } from 'idb'
-import type { Project } from '../core/project/project'
+import type { ProgressMark, Project } from '../core/project/project'
 
 /** 織布進度與專案分開存放，自動儲存設計時不會覆蓋進度。 */
-export interface Progress {
+export interface Progress extends ProgressMark {
   readonly projectId: string
-  /** 目前要織的那一緯，從 0 開始。 */
-  readonly pick: number
-  /** 整份織布單的指紋；空字串代表進度來自其他裝置，沒有可比對的內容。 */
-  readonly planPrint: string
-  /** 已經織好的部分（目前這一緯之前）的指紋。 */
-  readonly wovenPrint: string
 }
 
 interface Schema extends DBSchema {

@@ -29,13 +29,26 @@ describe('JSON 專案檔', () => {
     forAll(
       300,
       (r) => contentOf(`專案 ${r.int(0, 99)}`, padToLoom(randomDraft(r, 60, 60, 12, 14))),
-      (p) => expect(fromJson(toJson(p))).toEqual({ ok: true, content: p, pick: undefined }),
+      (p) => expect(fromJson(toJson(p))).toEqual({ ok: true, content: p, progress: undefined }),
     )
   })
 
   it('織布進度會一起帶走', () => {
-    expect(fromJson(toJson(twill, 17))).toMatchObject({ ok: true, pick: 17 })
-    expect(JSON.parse(toJson(twill, 17)).pick).toBe(18)
+    const progress = { pick: 17, planPrint: 'a', wovenPrint: 'b' }
+    expect(fromJson(toJson(twill, progress))).toMatchObject({ ok: true, progress })
+    expect(JSON.parse(toJson(twill, progress)).pick).toBe(18)
+  })
+
+  it('設計改短後，進度超過總緯數的檔案仍能匯入，由織布模式提示', () => {
+    const progress = { pick: 60, planPrint: 'a', wovenPrint: 'b' }
+    expect(fromJson(toJson(twill, progress))).toMatchObject({ ok: true, progress })
+  })
+
+  it('只有緯數、沒有指紋的檔案也能匯入', () => {
+    const o = JSON.parse(toJson(twill))
+    expect(fromJson(JSON.stringify({ ...o, pick: 3 }))).toMatchObject({
+      progress: { pick: 2, planPrint: '', wovenPrint: '' },
+    })
   })
 
   it('任意截斷的檔案都被拒絕並說明原因', () => {
@@ -117,9 +130,9 @@ describe('JSON 專案檔', () => {
       'yarn',
     ],
     [
-      '進度超過總緯數',
+      '進度不是有效的緯數',
       (o) => {
-        o.pick = 49
+        o.pick = 0
       },
       'pick',
     ],

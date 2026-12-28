@@ -1,14 +1,14 @@
 import { padToLoom, tieupFromLists, tieupToLists } from '../draft/draft'
 import { MAX_PICKS, MAX_WARPS } from '../draft/types'
 import { validateYarn, type YarnParams } from '../yarn/yarn'
-import { cleanName, type ProjectContent, toHex } from './project'
+import { cleanName, type ProgressMark, type ProjectContent, toHex } from './project'
 
 const FORMAT = 'loomdraft'
 const VERSION = 1
 const MAX_COLORS = 65535
 
 /** 專案檔。織布進度一併帶走，換到平板可以接著織。編號從 1 開始，方便人工檢視。 */
-export function toJson(p: ProjectContent, pick?: number): string {
+export function toJson(p: ProjectContent, progress?: ProgressMark): string {
   const d = p.draft
   const plus = (a: ArrayLike<number>) => Array.from(a, (v) => v + 1)
   return JSON.stringify({
@@ -24,12 +24,16 @@ export function toJson(p: ProjectContent, pick?: number): string {
     treadling: plus(d.treadling),
     warpColors: plus(d.warpColors),
     weftColors: plus(d.weftColors),
-    ...(pick === undefined ? {} : { pick: pick + 1 }),
+    ...(progress && {
+      pick: progress.pick + 1,
+      planPrint: progress.planPrint,
+      wovenPrint: progress.wovenPrint,
+    }),
   })
 }
 
 export type JsonResult =
-  { ok: true; content: ProjectContent; pick: number | undefined } | { ok: false; error: string }
+  { ok: true; content: ProjectContent; progress: ProgressMark | undefined } | { ok: false; error: string }
 
 class Invalid extends Error {}
 
@@ -112,7 +116,15 @@ export function fromJson(source: string): JsonResult {
         floatLimit: integer(o.floatLimit, 'floatLimit', 1, MAX_PICKS),
         yarn,
       },
-      pick: o.pick === undefined ? undefined : integer(o.pick, 'pick', 1, picks) - 1,
+      // 設計可能在織到一半後改短，所以只要求是有效的緯數，由織布模式提示。
+      progress:
+        o.pick === undefined
+          ? undefined
+          : {
+              pick: integer(o.pick, 'pick', 1, MAX_PICKS) - 1,
+              planPrint: text(o.planPrint ?? '', 'planPrint'),
+              wovenPrint: text(o.wovenPrint ?? '', 'wovenPrint'),
+            },
     }
   } catch (e) {
     if (e instanceof Invalid) return { ok: false, error: `專案檔內容有誤：${e.message}。` }

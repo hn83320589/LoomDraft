@@ -182,8 +182,9 @@ function drawTieup(ctx: CanvasRenderingContext2D, draft: Draft, l: Layout, loom:
   ctx.lineWidth = 2.2
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  for (let t = 0; t < l.treadleCols; t++) {
-    for (let s = 0; s < l.shaftRows; s++) {
+  // 拖曳途中版面固定，設計的綜框或踏板可能暫時比版面少。
+  for (let t = 0; t < Math.min(l.treadleCols, draft.tieup.length); t++) {
+    for (let s = 0; s < Math.min(l.shaftRows, draft.shaftCount); s++) {
       if (!getTie(draft, t, s)) continue
       const x = r.x + t * l.treadleCell
       const y = r.y + (l.shaftRows - 1 - s) * l.shaftCell

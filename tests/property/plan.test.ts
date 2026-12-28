@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { computeCloth } from '../../src/core/draft/cloth'
 import { withTie } from '../../src/core/draft/draft'
 import type { Draft } from '../../src/core/draft/types'
+import { loomFit } from '../../src/core/loom/fit'
 import { buildWeavingPlan, planFingerprint, type WeavingPlan } from '../../src/core/loom/plan'
 import { weaveOnSinkingLoom } from '../reference/reference'
 import { draftOf, randomDraft, toGrid } from '../support/convert'
@@ -79,6 +80,9 @@ describe('織布單', () => {
     const r = buildWeavingPlan(draftOf([0, 11], [[0]], [0], 12))
     expect(r.ok).toBe(false)
     expect(!r.ok && r.problems[0]).toContain('化簡')
+    // 織布單要求化簡時，編輯器必須提供化簡，否則使用者無路可走。
+    expect(loomFit(draftOf([0, 11], [[0]], [0], 12)).renumber).toBe(true)
+    expect(loomFit(TWILL).renumber).toBe(false)
   })
 
   it('指紋只反映指定緯數以內的內容', () => {

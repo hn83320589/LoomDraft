@@ -56,7 +56,8 @@ export function EditorCanvas({
     let height = 0
 
     const relayout = () => {
-      const d = draftOf(session.state)
+      // 拖曳途中綜框或踏板可能變多；版面放開後才更新，布面才不會在游標下移動。
+      const d = session.state.history.present
       const dpr = window.devicePixelRatio || 1
       const layout = computeLayout(width, height, d.shaftCount, d.tieup.length)
       layoutRef.current = layout
@@ -84,7 +85,8 @@ export function EditorCanvas({
     const onState = () => {
       const s = session.state
       const d = draftOf(s)
-      const next = [d.threading.length, d.treadling.length, d.shaftCount, d.tieup.length, s.face].join()
+      const { shaftCount, tieup } = s.history.present
+      const next = [d.threading.length, d.treadling.length, shaftCount, tieup.length, s.face].join()
       if (next !== shape) {
         shape = next
         if (width > 0) {

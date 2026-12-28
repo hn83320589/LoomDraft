@@ -17,6 +17,7 @@ import {
   type Region,
   repeat,
 } from '../../src/core/draft/select'
+import { SAMPLES } from '../../src/core/project/samples'
 import { HISTORY_LIMIT, record, redo, startHistory, undo } from '../../src/state/history'
 import { draftOf, picture, randomDraft, toGrid } from '../support/convert'
 import { forAll } from '../support/forAll'
@@ -86,6 +87,14 @@ describe('選取操作', () => {
     const r = repeat(base, sel('threading', 0, 0, 5, 0), 400, 1)
     expect(r.draft.threading.length).toBe(2000)
     expect(r.clipped).toBe(400)
+  })
+
+  it('倍數填到最大時，先裁切再產生格子，不會耗盡記憶體', () => {
+    const twill = SAMPLES.find((s) => s.id === 'twill')!.content.draft
+    const all = makeSelection(twill, 'cloth', { x: 0, y: 0 }, { x: 47, y: 47 })
+    const r = repeat(twill, all, 500, 500)
+    expect([r.draft.threading.length, r.draft.treadling.length]).toEqual([2000, 5000])
+    expect(r.clipped).toBe(24000 * 24000 - 2000 * 5000)
   })
 
   it('鏡射：左右與上下方向正確', () => {

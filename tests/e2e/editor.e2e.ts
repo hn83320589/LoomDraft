@@ -109,6 +109,10 @@ test('浮線逐一跳轉：先列正面，跳到背面浮線時自動翻面', as
   await limit.fill('7')
   await limit.press('Enter')
   await expect(page.getByTestId('floats')).toContainText('沒有超過 7 格的浮線')
+  // 清單捲到底後消失再出現，要從頭顯示，不能是空白。
+  await limit.fill('5')
+  await limit.press('Enter')
+  await expect(page.getByTestId('floats').getByRole('listitem').first()).toBeInViewport()
 })
 
 test('匯入損壞的 WIF：指出區段與鍵值，不建立專案', async ({ page }) => {
@@ -196,4 +200,74 @@ test('配色序列、用紗與鍵盤操作', async ({ page }) => {
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowUp', 'Space']) await page.keyboard.press(key)
   const grid = toGrid(computeCloth(await exported(page)))
   expect(grid[1][2]).toBe(true)
+})
+
+test('拖曳途中綜框變多時，布面不移動，畫的位置與游標一致', async ({ page }) => {
+  await page.goto('./')
+  await button(page, '建立新設計').click()
+  await expect(page.getByTestId('check-status')).not.toHaveText('檢查中…')
+  const before = await exported(page)
+  await dragCells(page, before, 'cloth', [5, 5], [20, 20])
+  const expected = toGrid(computeCloth(before))
+  const on = !expected[5][5]
+  for (let i = 5; i <= 20; i++) expected[i][i] = on
+  expect(toGrid(computeCloth(await exported(page)))).toEqual(expected)
+})
+
+test('複製的顏色已經被復原掉時，拒絕貼上', async ({ page }) => {
+  await openSample(page, 'plain')
+  const d = sampleDraft('plain')
+  await page.getByRole('tab', { name: '紗色' }).click()
+  await button(page, '新增顏色').click()
+  await dragCells(page, d, 'warpColors', [0, 0], [3, 0])
+  const added = (await exported(page)).warpColors[0]
+  expect(added).toBe(d.palette.length)
+  await button(page, '選取').click()
+  await dragCells(page, d, 'warpColors', [0, 0], [3, 0])
+  await button(page, '複製').click()
+  await button(page, '復原').click()
+  await button(page, '復原').click()
+  await button(page, '貼上').click()
+  await expect(page.getByText('複製的顏色已經不在色盤裡')).toBeVisible()
+  expect([...(await exported(page)).warpColors]).toEqual([...d.warpColors])
+})
+
+test('編號超過織機時提供化簡，化簡後就能織', async ({ page }) => {
+  const json = JSON.parse(await readFile('tests/fixtures/projects/houndstooth.json', 'utf8'))
+  json.shafts = 12
+  json.threading = json.threading.map((s: number) => s + 8)
+  json.tieup = json.tieup.map((t: number[]) => t.map((s) => s + 8))
+  await page.goto('./')
+  await page.getByLabel('選擇要匯入的檔案').setInputFiles({
+    name: 'x.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(json)),
+  })
+  await button(page, '化簡').click()
+  await saved(page)
+  await page.getByRole('link', { name: '織布', exact: true }).click()
+  await expect(page.getByTestId('tieup')).toBeVisible()
+})
+
+test('讀不到進度時仍能匯出設計，並說明檔案不含進度', async ({ page }) => {
+  await openSample(page, 'plain')
+  await saved(page)
+  await page.evaluate(() => {
+    IDBDatabase.prototype.transaction = () => {
+      throw new DOMException('closed', 'InvalidStateError')
+    }
+  })
+  expect([...(await exported(page)).threading]).toEqual([...sampleDraft('plain').threading])
+  await expect(page.getByText('檔案裡沒有進度')).toBeVisible()
+})
+
+test('首頁匯出的是最新內容，不是開啟首頁當時的舊版', async ({ page, context }) => {
+  await openSample(page, 'plain')
+  await saved(page)
+  const home = await context.newPage()
+  await home.goto('./')
+  await expect(button(home, '匯出 JSON')).toBeVisible()
+  await dragCells(page, sampleDraft('plain'), 'threading', [0, 2], [9, 5])
+  await saved(page)
+  expect([...(await exported(home)).threading]).toEqual([...(await exported(page)).threading])
 })

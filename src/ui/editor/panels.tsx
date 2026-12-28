@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react'
-import { type FloatKind, floatAt } from '../../core/analyze/floats'
+import { type FloatKind, type FloatReport, floatAt } from '../../core/analyze/floats'
 import { simplify } from '../../core/derive/derive'
 import { padToLoom } from '../../core/draft/draft'
 import { applyColorSequence, parseColorSequence, resizeDraft } from '../../core/draft/edit'
@@ -77,19 +77,17 @@ export function CheckPanel({
   const showFloats = useStore(store, (s) => s.showFloats)
   const showLayers = useStore(store, (s) => s.showLayers)
   const [index, setIndex] = useState(-1)
-  const [scroll, setScroll] = useState(0)
 
   if (error) return <p className="bad">檢查失敗：{error}</p>
   if (!analysis) return <p role="status">檢查中…</p>
   const { floats, liftable, minimum } = analysis
   const longest = Math.max(...floats.longest)
+  const smaller = fresh && (minimum.shafts < fit.usedShafts || minimum.treadles < fit.usedTreadles)
   const current = Math.min(index, floats.listed - 1)
   const jump = (i: number) => {
     setIndex(i)
     viewport.showFloat(floatAt(floats, i))
   }
-  const first = Math.max(0, Math.floor(scroll / ROW) - 4)
-  const rows = Array.from({ length: Math.min(16, floats.listed - first) }, (_, i) => first + i)
 
   return (
     <div className={fresh ? '' : 'stale'} aria-busy={!fresh}>
@@ -100,9 +98,11 @@ export function CheckPanel({
           綁綜打勾代表經紗<strong>浮在正面</strong>。織布單會自動換成這台織機踩下時要<strong>往下沉</strong>
           的綜框。
         </p>
-        {fresh && (minimum.shafts < fit.usedShafts || minimum.treadles < fit.usedTreadles) && (
+        {(smaller || fit.renumber) && (
           <p>
-            這塊布其實只要 {minimum.shafts} 片綜、{minimum.treadles} 個踏板。
+            {smaller
+              ? `這塊布其實只要 ${minimum.shafts} 片綜、${minimum.treadles} 個踏板。`
+              : '綜框或踏板的編號超過織機的範圍，重新編號後才能織。'}
             <button
               type="button"
               onClick={() =>
@@ -185,25 +185,43 @@ export function CheckPanel({
               正面 <i className="swatch back" />
               背面）
             </label>
-            <div className="float-list" onScroll={(e) => setScroll(e.currentTarget.scrollTop)}>
-              <ul style={{ height: floats.listed * ROW }}>
-                {rows.map((i) => {
-                  const f = floatAt(floats, i)
-                  const unit = f.kind.startsWith('warp') ? ['經', '緯'] : ['緯', '經']
-                  return (
-                    <li key={i} style={{ top: i * ROW, height: ROW }}>
-                      <button type="button" aria-current={i === current} onClick={() => jump(i)}>
-                        {KIND_NAMES[f.kind]}　第 {f.thread + 1} {unit[0]}，{unit[1]} {f.start + 1}–
-                        {f.start + f.length}（{f.length} 格）
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
+            <FloatList floats={floats} current={current} onJump={jump} />
           </>
         )}
       </section>
+    </div>
+  )
+}
+
+/** 只渲染看得到的列。捲動位置放在這裡，清單消失再出現時會一起重設。 */
+function FloatList({
+  floats,
+  current,
+  onJump,
+}: {
+  floats: FloatReport
+  current: number
+  onJump: (index: number) => void
+}) {
+  const [scroll, setScroll] = useState(0)
+  const first = Math.max(0, Math.floor(scroll / ROW) - 4)
+  const rows = Array.from({ length: Math.min(16, floats.listed - first) }, (_, i) => first + i)
+  return (
+    <div className="float-list" onScroll={(e) => setScroll(e.currentTarget.scrollTop)}>
+      <ul style={{ height: floats.listed * ROW }}>
+        {rows.map((i) => {
+          const f = floatAt(floats, i)
+          const unit = f.kind.startsWith('warp') ? ['經', '緯'] : ['緯', '經']
+          return (
+            <li key={i} style={{ top: i * ROW, height: ROW }}>
+              <button type="button" aria-current={i === current} onClick={() => onJump(i)}>
+                {KIND_NAMES[f.kind]}　第 {f.thread + 1} {unit[0]}，{unit[1]} {f.start + 1}–
+                {f.start + f.length}（{f.length} 格）
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

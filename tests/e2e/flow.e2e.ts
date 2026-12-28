@@ -62,6 +62,13 @@ test('連續快點每一下都算數，跳到指定緯與後退也會保存', as
   await jump.press('Enter')
   await expect(pick(page)).toHaveText('48')
   await expect(next(page)).toBeDisabled()
+  // 跳轉後不必先點別處，藍牙踏板送出的 PageUp 就要有作用。
+  await page.keyboard.press('PageUp')
+  await page.keyboard.press('PageDown')
+  await page.keyboard.press('PageUp')
+  await expect(pick(page)).toHaveText('47')
+  await page.keyboard.press('PageDown')
+  await expect(pick(page)).toHaveText('48')
   await page.getByRole('button', { name: '上一緯' }).click()
   await expect(pick(page)).toHaveText('47')
   await page.reload()
@@ -189,4 +196,43 @@ test('JSON 專案檔連同織布進度搬到另一台裝置', async ({ page }) =
   await saved(page)
   await page.getByRole('link', { name: '織布', exact: true }).click()
   await expect(pick(page)).toHaveText('21')
+})
+
+test('改短設計後匯出，到另一台裝置仍能匯入並提示設計已修改', async ({ page }) => {
+  await openSample(page, 'twill')
+  await startWeaving(page, 9)
+  await page.getByRole('link', { name: '回到設計' }).click()
+  await page.getByRole('tab', { name: '尺寸' }).click()
+  const size = page.getByLabel(/緯紗根數/)
+  await size.fill('6')
+  await size.press('Enter')
+  await saved(page)
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: '匯出 JSON' }).click(),
+  ])
+  await page.getByRole('link', { name: '專案', exact: true }).click()
+  await importFile(page, await file.path())
+  await saved(page)
+  await page.getByRole('link', { name: '織布', exact: true }).click()
+  await expect(page.getByTestId('design-changed')).toContainText('目前只有 6 緯，但上次織到第 10 緯')
+})
+
+test('讀取進度失敗時不當成沒有進度，重試後回到同一緯', async ({ page }) => {
+  await openSample(page, 'twill')
+  await startWeaving(page, 9)
+  await page.getByRole('link', { name: '回到設計' }).click()
+  await page.evaluate(() => {
+    const get = IDBObjectStore.prototype.get
+    IDBObjectStore.prototype.get = function (key) {
+      if (this.name !== 'progress') return get.call(this, key)
+      IDBObjectStore.prototype.get = get
+      throw new DOMException('broken', 'UnknownError')
+    }
+  })
+  await page.getByRole('link', { name: '織布', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('讀不到織布進度')
+  await expect(page.getByRole('button', { name: /開始織/ })).toHaveCount(0)
+  await page.getByRole('button', { name: '重試' }).click()
+  await expect(pick(page)).toHaveText('10')
 })

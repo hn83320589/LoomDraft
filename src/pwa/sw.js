@@ -15,9 +15,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) {
-        if (key.startsWith('loomdraft-') && key !== CACHE) await caches.delete(key)
-      }
+      // 保留前一版：其他分頁可能還開著舊版，稍後才會載入它的 Worker。keys() 依建立順序排列。
+      const old = (await caches.keys()).filter((key) => key.startsWith('loomdraft-') && key !== CACHE)
+      for (const key of old.slice(0, -1)) await caches.delete(key)
       await self.clients.claim()
     })(),
   )
@@ -34,11 +34,9 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cache = await caches.open(CACHE)
       // 只存同源的靜態檔，內容不隨請求標頭改變；不忽略 Vary 的話，帶 Origin 的 JS 請求會找不到。
-      const hit = await cache.match(request.mode === 'navigate' ? './' : request, {
-        ignoreSearch: true,
-        ignoreVary: true,
-      })
-      return hit ?? fetch(request)
+      const options = { ignoreSearch: true, ignoreVary: true }
+      const hit = await cache.match(request.mode === 'navigate' ? './' : request, options)
+      return hit ?? (await caches.match(request, options)) ?? fetch(request)
     })(),
   )
 })

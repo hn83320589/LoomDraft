@@ -162,7 +162,10 @@ function EditorView({ session }: { session: EditorSession }) {
           </button>
         </fieldset>
         <span className="spacer" />
-        <button type="button" onClick={() => void exportJson(session.project())}>
+        <button
+          type="button"
+          onClick={() => void exportJson(session.project()).then((notice) => notice && store.set({ notice }))}
+        >
           匯出 JSON
         </button>
         <button type="button" onClick={() => exportWif(session.project())}>
