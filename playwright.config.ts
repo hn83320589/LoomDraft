@@ -13,6 +13,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}/LoomDraft/`,
     trace: 'retain-on-failure',
     locale: 'zh-TW',
+    // 找不到元素時盡早失敗，不必等到整個測試逾時。
+    actionTimeout: 5_000,
   },
   // 測試正式建置的版本，離線支援才會啟用。
   webServer: {

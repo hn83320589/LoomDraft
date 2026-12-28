@@ -52,7 +52,12 @@ export class Viewport {
       const cozy = snapScale(16 * dpr)
       const fit = fitScale(warps, picks, width, height)
       this.apply({ ...s.view, scale: Math.min(cozy, Math.max(fit, snapScale(6 * dpr))), ox: 0, oy: picks })
-    } else this.apply({ ...s.view, scale: snapScale((s.view.scale * dpr) / s.dpr) })
+      return
+    }
+    // 織布由下往上，所以高度改變時底部不動；例如工具列出現時，第 1 緯仍看得到。
+    const scale = snapScale((s.view.scale * dpr) / s.dpr)
+    const bottom = s.view.oy + s.height / s.view.scale
+    this.apply({ ...s.view, scale, oy: bottom - height / scale })
   }
 
   /** 設計尺寸或正反面改變後，重新限制在布面內。 */

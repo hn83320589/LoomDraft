@@ -156,7 +156,9 @@ input[aria-invalid="true"] {
   flex-basis: 100%;
   font-size: 13px;
 }
+
 .check {
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -307,6 +309,8 @@ input[aria-invalid="true"] {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  /* 選取前後高度相同，拖曳途中畫布才不會移動。 */
+  min-height: 47px;
   padding: 6px 12px;
   background: var(--indigo-soft);
 }
@@ -373,6 +377,7 @@ input[aria-invalid="true"] {
 }
 .panel section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin-bottom: 22px;
 }
@@ -389,7 +394,7 @@ input[aria-invalid="true"] {
   color: var(--ink);
   max-height: 110px;
   overflow: auto;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .panel .bad {
   display: grid;

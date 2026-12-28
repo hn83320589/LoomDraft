@@ -169,3 +169,8 @@ describe('內建範例', () => {
     expect(set.picks).toEqual(Array.from({ length: 24 }, (_, i) => i * 2))
   })
 })
+
+it('山形斜紋確實用滿 8 片綜，化簡不會更少', () => {
+  const cloth = computeCloth(SAMPLES.find((s) => s.id === 'point-twill')!.content.draft)
+  expect(minimumFor(cloth)).toEqual({ shafts: 8, treadles: 8 })
+})

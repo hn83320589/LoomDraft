@@ -96,6 +96,10 @@ export function CheckPanel({
       <section>
         <h3>織機</h3>
         <FitReport fit={fit} viewport={viewport} />
+        <p className="hint">
+          綁綜打勾代表經紗<strong>浮在正面</strong>。織布單會自動換成這台織機踩下時要<strong>往下沉</strong>
+          的綜框。
+        </p>
         {fresh && (minimum.shafts < fit.usedShafts || minimum.treadles < fit.usedTreadles) && (
           <p>
             這塊布其實只要 {minimum.shafts} 片綜、{minimum.treadles} 個踏板。

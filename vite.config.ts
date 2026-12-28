@@ -37,9 +37,9 @@ function offline(): Plugin {
   }
 }
 
-export default defineConfig(({ command }) => ({
-  // GitHub Pages 部署在 /LoomDraft/ 之下。
-  base: command === 'build' ? '/LoomDraft/' : '/',
+export default defineConfig(({ command, isPreview }) => ({
+  // GitHub Pages 部署在 /LoomDraft/ 之下；預覽時路徑必須與建置結果相同。
+  base: command === 'build' || isPreview ? '/LoomDraft/' : '/',
   plugins: [react(), offline()],
   define: { __APP_VERSION__: JSON.stringify(version) },
 }))

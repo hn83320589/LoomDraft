@@ -101,8 +101,8 @@ function WeaveSession({
   const last = plan.picks.length - 1
 
   const goTo = useCallback(
-    (next: number) => {
-      if (readOnly) return
+    (next: number): Promise<void> => {
+      if (readOnly) return Promise.resolve()
       const to = Math.min(last, Math.max(0, next))
       target.current = to
       queue.current = queue.current.then(async () => {
@@ -120,6 +120,7 @@ function WeaveSession({
         }
         setPick(to)
       })
+      return queue.current
     },
     [plan, planPrint, project.id, last, readOnly],
   )
@@ -181,8 +182,8 @@ function WeaveSession({
             type="button"
             className="primary"
             disabled={readOnly}
-            onClick={() => {
-              goTo(initial.pick)
+            onClick={async () => {
+              await goTo(initial.pick)
               setNotice('')
             }}
           >
@@ -191,8 +192,8 @@ function WeaveSession({
           <button
             type="button"
             disabled={readOnly}
-            onClick={() => {
-              goTo(0)
+            onClick={async () => {
+              await goTo(0)
               setNotice('')
               setPreparing(true)
             }}
@@ -214,8 +215,8 @@ function WeaveSession({
             type="button"
             className="primary big"
             disabled={readOnly}
-            onClick={() => {
-              goTo(target.current)
+            onClick={async () => {
+              await goTo(target.current)
               setPreparing(false)
             }}
           >

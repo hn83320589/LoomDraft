@@ -1,0 +1,28 @@
+{
+  "format": "loomdraft",
+  "version": 1,
+  "name": "需要九片綜",
+  "floatLimit": 5,
+  "yarn": {
+    "endsPerCm": 8,
+    "picksPerCm": 8,
+    "warpTakeUp": 10,
+    "weftTakeUp": 8,
+    "loomWaste": 0.6,
+    "warpNm": 10,
+    "weftNm": 10
+  },
+  "palette": [
+    { "name": "生白", "color": "#f4f1e8" },
+    { "name": "靛藍", "color": "#27477f" },
+    { "name": "茜紅", "color": "#a63a35" },
+    { "name": "梔子黃", "color": "#e0a92e" },
+    { "name": "墨", "color": "#23272e" }
+  ],
+  "shafts": 9,
+  "threading": [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "tieup": [[1, 9], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], []],
+  "treadling": [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "warpColors": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+  "weftColors": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+}

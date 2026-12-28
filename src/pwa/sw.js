@@ -33,7 +33,11 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE)
-      const hit = await cache.match(request.mode === 'navigate' ? './' : request, { ignoreSearch: true })
+      // 只存同源的靜態檔，內容不隨請求標頭改變；不忽略 Vary 的話，帶 Origin 的 JS 請求會找不到。
+      const hit = await cache.match(request.mode === 'navigate' ? './' : request, {
+        ignoreSearch: true,
+        ignoreVary: true,
+      })
       return hit ?? fetch(request)
     })(),
   )

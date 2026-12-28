@@ -33,6 +33,20 @@ export function floatAt(report: FloatReport, index: number): FloatRecord {
   return { kind: FLOAT_KINDS[r[i]], thread: r[i + 1], start: r[i + 2], length: r[i + 3] }
 }
 
+/** 先列正面、再列背面，逐一跳轉時才不會一直翻面。 */
+function frontFirst(buffer: Int32Array, listed: number): Int32Array {
+  const out = new Int32Array(listed * 4)
+  let at = 0
+  for (const kind of [0, 2, 1, 3]) {
+    for (let i = 0; i < listed * 4; i += 4) {
+      if (buffer[i] !== kind) continue
+      out.set(buffer.subarray(i, i + 4), at)
+      at += 4
+    }
+  }
+  return out
+}
+
 /**
  * 找出超過上限（嚴格大於）的浮線。碰到布邊即結束，不與另一端相接。
  * 以相鄰列互斥或找出變化點，所以時間為 O(經 × 緯 / 32 + 變化點數)。
@@ -100,5 +114,5 @@ export function findFloats(cloth: Cloth, limit: number, maxListed = MAX_LISTED):
     add(up ? 3 : 2, p, start, warps - start)
   }
 
-  return { limit, total, listed, longest, frontMask, backMask, records: buffer.slice(0, listed * 4) }
+  return { limit, total, listed, longest, frontMask, backMask, records: frontFirst(buffer, listed) }
 }
