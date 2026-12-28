@@ -1,6 +1,6 @@
 # LoomDraft Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 純前端的手織組織圖設計台：設計、檢查、反推、WIF、用紗、離線織布模式。
 
@@ -40,8 +40,8 @@
 - `getTie(d, treadle, shaft): boolean`、`withTie(d, treadle, shaft, up): Draft`
 - `forAll(name, runs, gen, prop)`：失敗訊息含 `LOOM_SEED=<seed> LOOM_CASE=<i>`
 
-- [ ] 測試：1,000 組隨機 Draft，`computeCloth` 與 `refCloth` 逐格相同；`flipCloth` 兩次回原圖；手算 4×4 背面；故意失敗的性質會印出種子
-- [ ] 實作後 `npm test`、`npm run typecheck`、`npm run lint` 通過並 commit
+- [x] 測試：1,000 組隨機 Draft，`computeCloth` 與 `refCloth` 逐格相同；`flipCloth` 兩次回原圖；手算 4×4 背面；故意失敗的性質會印出種子
+- [x] 實作後 `npm test`、`npm run typecheck`、`npm run lint` 通過並 commit
 
 ### Task 2: 反推、浮線、分層、用紗、織布單
 
@@ -55,8 +55,8 @@
 - `calcYarn(d, p: YarnParams): YarnReport`
 - `buildWeavingPlan(d, loom): { ok: true; plan } | { ok: false; problems: string[] }`、`planFingerprint(plan, picks?)`
 
-- [ ] 測試：平紋 2／2、斜紋 4／4、緞紋 5／5、9 片圖案標出經紗且布面不變；1,000 個隨機布面還原且等於 `refMin*`；浮線與 `refFloats` 完全一致，斜紋最長 2、緞紋最長 4；窮舉分層 2、6、102、906、22730；兩組手算用紗；沉綜模擬器織出的布與正面相同；1×1、1×n、n×1
-- [ ] 實作、通過、commit
+- [x] 測試：平紋 2／2、斜紋 4／4、緞紋 5／5、9 片圖案標出經紗且布面不變；1,000 個隨機布面還原且等於 `refMin*`；浮線與 `refFloats` 完全一致，斜紋最長 2、緞紋最長 4；窮舉分層 2、6、102、906、22730；兩組手算用紗；沉綜模擬器織出的布與正面相同；1×1、1×n、n×1
+- [x] 實作、通過、commit
 
 ### Task 3: 繪圖取樣
 
@@ -67,8 +67,8 @@
 - `View { scale; ox; oy; face: 'front'|'back' }`（scale 為每格裝置像素，≥1 時限整數）、`clampView`、`zoomSteps`
 - `rasterize(d, view, mode: 'structure'|'color', w, h, out: Uint8ClampedArray)`、`overlayMask(mask: Cloth, view, w, h, rgba, out)`
 
-- [ ] 測試：放大時每個像素屬於正確的格；第 1 緯在最下面；背面鏡射加反相；縮小時一黑一白經紗的低頻起伏 < 0.2%；總亮度守恆；單一標示格在任何縮放都可見
-- [ ] 實作、通過、commit
+- [x] 測試：放大時每個像素屬於正確的格；第 1 緯在最下面；背面鏡射加反相；縮小時一黑一白經紗的低頻起伏 < 0.2%；總亮度守恆；單一標示格在任何縮放都可見
+- [x] 實作、通過、commit
 
 ### Task 4: 編輯操作、專案格式、範例
 
@@ -81,8 +81,8 @@
 - `Project`、`toJson`、`fromJson → { ok: true; project } | { ok: false; error }`、`SAMPLES`（至少 6 個）
 - `History`：至少 100 步
 
-- [ ] 測試：每種選取操作；貼上裁切數量；鏡射兩次還原；100 步復原與重做；JSON 往返；截斷與越界的 JSON；範例的分層與浮線性質符合名稱
-- [ ] 實作、通過、commit
+- [x] 測試：每種選取操作；貼上裁切數量；鏡射兩次還原；100 步復原與重做；JSON 往返；截斷與越界的 JSON；範例的分層與浮線性質符合名稱
+- [x] 實作、通過、commit
 
 ### Task 5: WIF
 
@@ -90,21 +90,21 @@
 
 **Produces:** `readWif(text, opts?: { risingShed?: boolean }): WifResult { project | null; diagnostics: Diagnostic[] }`、`Diagnostic { level; section; key?; line?; message }`、`writeWif(p: Project): string`、`decodeWifBytes(bytes): { text; warning? }`
 
-- [ ] 測試：至少 7 個檔案（標準、LIFTPLAN、範圍 0–999、順序不同、大小寫不同、缺選用區段、損壞、沉綜）；多踏板先合併再反相；未宣告區段被略過；`Rising Shed` 缺漏視為沉綜並警告；隨機專案匯出再匯入布面、紗色、設定不變；非 UTF-8
-- [ ] 實作、通過、commit
+- [x] 測試：至少 7 個檔案（標準、LIFTPLAN、範圍 0–999、順序不同、大小寫不同、缺選用區段、損壞、沉綜）；多踏板先合併再反相；未宣告區段被略過；`Rising Shed` 缺漏視為沉綜並警告；隨機專案匯出再匯入布面、紗色、設定不變；非 UTF-8
+- [x] 實作、通過、commit
 
 ### Task 6: 儲存、Worker、編輯器介面
 
 **Files:** `src/storage/*`、`src/worker/*`、`src/state/*`、`src/ui/*`
 
-- [ ] 單一 Canvas 畫四區與兩條色帶；拖曳為一步；檢查面板、跳轉、用紗、專案清單、匯入預覽
-- [ ] e2e：開範例、修改、檢查、復原；IndexedDB 寫入失敗時顯示錯誤；commit
+- [x] 單一 Canvas 畫四區與兩條色帶；拖曳為一步；檢查面板、跳轉、用紗、專案清單、匯入預覽
+- [x] e2e：開範例、修改、檢查、復原；IndexedDB 寫入失敗時顯示錯誤；commit
 
 ### Task 7: 織布模式、列印、離線
 
 **Files:** `src/ui/weave/*`、`src/pwa/*`、`vite.config.ts`
 
-- [ ] e2e：完整流程、重新整理回同一緯、連點、縮短設計後的提示、斷網重新整理、由列印頁文字模擬織布；commit
+- [x] e2e：完整流程、重新整理回同一緯、連點、縮短設計後的提示、斷網重新整理、由列印頁文字模擬織布；commit
 
 ### Task 8: 效能、README、部署、驗收
 
