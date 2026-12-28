@@ -61,7 +61,6 @@ test('連續快點每一下都算數，跳到指定緯與後退也會保存', as
   await jump.fill('48')
   await jump.press('Enter')
   await expect(pick(page)).toHaveText('48')
-  await expect(next(page)).toBeDisabled()
   // 跳轉後不必先點別處，藍牙踏板送出的 PageUp 就要有作用。
   await page.keyboard.press('PageUp')
   await page.keyboard.press('PageDown')
@@ -78,6 +77,102 @@ test('連續快點每一下都算數，跳到指定緯與後退也會保存', as
   await jump.press('Enter')
   await expect(page.getByRole('alert').filter({ hasText: '請輸入 1 到 48' })).toBeVisible()
   await expect(pick(page)).toHaveText('47')
+})
+
+test('踩住踏板或按住按鍵只算一次，放開再踩才前進', async ({ page }) => {
+  await openSample(page, 'twill')
+  await startWeaving(page, 0)
+  const hold = async (key: string) => {
+    // 沒有放開就再次按下，瀏覽器會標成重複訊號，與實際按住相同。
+    for (let i = 0; i < 15; i++) await page.keyboard.down(key)
+    await page.keyboard.up(key)
+  }
+  await hold('PageDown')
+  await expect(pick(page)).toHaveText('2')
+  await page.keyboard.press('PageDown')
+  await expect(pick(page)).toHaveText('3')
+  await hold('PageUp')
+  await expect(pick(page)).toHaveText('2')
+  // 有些踏板送出 Enter，會按下目前焦點所在的按鈕。
+  await next(page).focus()
+  await hold('Enter')
+  await expect(pick(page)).toHaveText('3')
+  await page.reload()
+  await expect(pick(page)).toHaveText('3')
+})
+
+test('焦點在按鈕上時，空白鍵按下那個按鈕，而不是前進', async ({ page }) => {
+  await openSample(page, 'twill')
+  await startWeaving(page, 5)
+  await page.getByRole('button', { name: '上一緯' }).focus()
+  await page.keyboard.press('Space')
+  await expect(pick(page)).toHaveText('5')
+  await next(page).focus()
+  await page.keyboard.press('Space')
+  await expect(pick(page)).toHaveText('6')
+  await page.getByRole('button', { name: '穿綜與綁綜' }).focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('heading', { name: '開始前的準備' })).toBeVisible()
+  await page.getByRole('button', { name: '繼續織第 6 緯' }).click()
+  await expect(pick(page)).toHaveText('6')
+  // 焦點不在任何按鈕上時，空白鍵仍然是前進。
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.press('Space')
+  await expect(pick(page)).toHaveText('7')
+})
+
+test('最後一緯織完後顯示已織完，重新整理仍在，也能退回或加長再織', async ({ page }) => {
+  await openSample(page, 'plain')
+  await startWeaving(page, 0)
+  const jump = page.getByLabel('跳到第幾緯')
+  await jump.fill('48')
+  await jump.press('Enter')
+  await expect(pick(page)).toHaveText('48')
+  await expect(page.getByTestId('finished')).toHaveCount(0)
+  await page.keyboard.press('PageDown')
+  await expect(page.getByTestId('finished')).toContainText('48 緯都織好了')
+  await page.keyboard.press('PageDown')
+  await page.reload()
+  await expect(page.getByTestId('finished')).toBeVisible()
+
+  await page.getByRole('button', { name: '上一緯' }).click()
+  await expect(pick(page)).toHaveText('48')
+  await page.getByRole('button', { name: '織完了' }).click()
+  await expect(page.getByTestId('finished')).toBeVisible()
+
+  await page.getByRole('link', { name: '回到設計' }).click()
+  await page.getByRole('link', { name: '專案', exact: true }).click()
+  await expect(page.getByText('已織完，共 48 緯')).toBeVisible()
+  await page.getByRole('link', { name: /平紋/ }).click()
+
+  await page.getByRole('tab', { name: '尺寸' }).click()
+  const size = page.getByLabel(/緯紗根數/)
+  await size.fill('60')
+  await size.press('Enter')
+  await saved(page)
+  await page.getByRole('link', { name: '織布', exact: true }).click()
+  await expect(page.getByTestId('design-changed')).toContainText('已經織好的 48 緯不受影響')
+  await page.getByRole('button', { name: '從第 49 緯繼續' }).click()
+  await expect(pick(page)).toHaveText('49')
+})
+
+test('織完後修改設計，說明已織好的布與目前設計不同', async ({ page }) => {
+  await openSample(page, 'twill')
+  await startWeaving(page, 0)
+  const jump = page.getByLabel('跳到第幾緯')
+  await jump.fill('48')
+  await jump.press('Enter')
+  await page.getByRole('button', { name: '織完了' }).click()
+  await expect(page.getByTestId('finished')).toBeVisible()
+  await page.getByRole('link', { name: '回到設計' }).click()
+  await clickCell(page, sampleDraft('twill'), 'tieup', 0, 2)
+  await saved(page)
+  await page.getByRole('link', { name: '織布', exact: true }).click()
+  await expect(page.getByTestId('design-changed')).toContainText('已經織好的 48 緯與目前的設計不同')
+  await page.getByRole('button', { name: '維持已織完' }).click()
+  await expect(page.getByTestId('finished')).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('finished')).toBeVisible()
 })
 
 test('點完立刻重新整理，畫面上出現過的緯數不會倒退', async ({ page }) => {
@@ -115,7 +210,7 @@ test('修改設計後說明進度如何處理；布面變短時停在最後一�
   await saved(page)
   await page.getByRole('link', { name: '織布', exact: true }).click()
   await expect(page.getByTestId('design-changed')).toContainText(
-    '目前只有 6 緯，但上次織到第 10 緯。進度停在最後一緯',
+    '目前只有 6 緯，但上次已經織好 9 緯。進度停在最後一緯',
   )
   await page.getByRole('button', { name: '從第 6 緯繼續' }).click()
   await expect(pick(page)).toHaveText('6')
@@ -215,7 +310,7 @@ test('改短設計後匯出，到另一台裝置仍能匯入並提示設計已�
   await importFile(page, await file.path())
   await saved(page)
   await page.getByRole('link', { name: '織布', exact: true }).click()
-  await expect(page.getByTestId('design-changed')).toContainText('目前只有 6 緯，但上次織到第 10 緯')
+  await expect(page.getByTestId('design-changed')).toContainText('目前只有 6 緯，但上次已經織好 9 緯')
 })
 
 test('讀取進度失敗時不當成沒有進度，重試後回到同一緯', async ({ page }) => {

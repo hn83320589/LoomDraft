@@ -116,12 +116,12 @@ export function fromJson(source: string): JsonResult {
         floatLimit: integer(o.floatLimit, 'floatLimit', 1, MAX_PICKS),
         yarn,
       },
-      // 設計可能在織到一半後改短，所以只要求是有效的緯數，由織布模式提示。
+      // 設計可能在織到一半後改短，所以只要求是有效的緯數，由織布模式提示。織完時會比最後一緯多 1。
       progress:
         o.pick === undefined
           ? undefined
           : {
-              pick: integer(o.pick, 'pick', 1, MAX_PICKS) - 1,
+              pick: integer(o.pick, 'pick', 1, MAX_PICKS + 1) - 1,
               planPrint: text(o.planPrint ?? '', 'planPrint'),
               wovenPrint: text(o.wovenPrint ?? '', 'wovenPrint'),
             },

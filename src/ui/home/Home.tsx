@@ -195,7 +195,9 @@ function ProjectCard({
         </span>
         {pick !== undefined && (
           <span>
-            織到第 {Math.min(pick, picks - 1) + 1} 緯／共 {picks} 緯
+            {pick === picks
+              ? `已織完，共 ${picks} 緯`
+              : `織到第 ${Math.min(pick, picks - 1) + 1} 緯／共 ${picks} 緯`}
           </span>
         )}
         <span className={backup === undefined || backup < p.updatedAt ? 'warn' : ''}>

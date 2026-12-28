@@ -66,20 +66,21 @@ export function Weave({ project, readOnly }: { project: Project; readOnly: boole
 /** 進入織布模式時，比對上次的進度與目前的設計，決定要不要提醒。 */
 function compare(plan: WeavingPlan, saved: Progress | null): { pick: number; notice: string } {
   if (!saved) return { pick: 0, notice: '' }
-  const last = plan.picks.length - 1
-  if (saved.pick > last)
+  const count = plan.picks.length
+  if (saved.pick > count)
     return {
-      pick: last,
-      notice: `設計改短了，目前只有 ${last + 1} 緯，但上次織到第 ${saved.pick + 1} 緯。進度停在最後一緯。`,
+      pick: count - 1,
+      notice: `設計改短了，目前只有 ${count} 緯，但上次已經織好 ${saved.pick} 緯。進度停在最後一緯。`,
     }
   if (saved.planPrint === '' || saved.planPrint === planFingerprint(plan))
     return { pick: saved.pick, notice: '' }
-  const from = `第 ${saved.pick + 1} 緯`
+  const finished = saved.pick === count
+  const from = finished ? '已織完' : `第 ${saved.pick + 1} 緯`
   if (saved.pick === 0) return { pick: 0, notice: '設計在上次之後修改過。開始前請重新核對穿綜與綁綜。' }
   return saved.wovenPrint === planFingerprint(plan, saved.pick)
     ? {
         pick: saved.pick,
-        notice: `設計在上次織布之後修改過，已經織好的 ${saved.pick} 緯不受影響，進度保留在${from}。後面的綁綜可能不同，繼續前請先核對。`,
+        notice: `設計在上次織布之後修改過，已經織好的 ${saved.pick} 緯不受影響，進度保留在${from}。${finished ? '' : '後面的綁綜可能不同，繼續前請先核對。'}`,
       }
     : {
         pick: saved.pick,
@@ -107,13 +108,14 @@ function WeaveSession({
   const target = useRef(initial.pick)
   const queue = useRef<Promise<void>>(Promise.resolve())
   const planPrint = useMemo(() => planFingerprint(plan), [plan])
-  const last = plan.picks.length - 1
+  const count = plan.picks.length
+  const last = count - 1
   const wakeLock = useWakeLock()
 
   const goTo = useCallback(
     (next: number): Promise<void> => {
       if (readOnly) return Promise.resolve()
-      const to = Math.min(last, Math.max(0, next))
+      const to = Math.min(count, Math.max(0, next))
       target.current = to
       queue.current = queue.current.then(async () => {
         try {
@@ -132,19 +134,24 @@ function WeaveSession({
       })
       return queue.current
     },
-    [plan, planPrint, project.id, last, readOnly],
+    [plan, planPrint, project.id, count, readOnly],
   )
 
   const active = !preparing && !notice
   useEffect(() => {
     if (!active) return
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input') || e.metaKey || e.ctrlKey || e.altKey) return
+      const at = e.target as HTMLElement
+      if (at.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return
+      // 焦點在按鈕或連結上時，空白鍵與 Enter 屬於那個按鈕。
+      const onControl = at.closest('button, a') !== null
       // 藍牙踏板通常送出 PageDown 與 PageUp。
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) goTo(target.current + 1)
-      else if (['ArrowLeft', 'PageUp'].includes(e.key)) goTo(target.current - 1)
-      else return
+      const forward = ['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !onControl)
+      const back = ['ArrowLeft', 'PageUp'].includes(e.key)
+      if (!forward && !back && !(e.repeat && e.key === 'Enter' && onControl)) return
       e.preventDefault()
+      // 踩住不放會一直送出重複訊號，只算第一下，否則一次就跳過很多緯。
+      if (!e.repeat) goTo(target.current + (forward ? 1 : -1))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -207,7 +214,7 @@ function WeaveSession({
               setNotice('')
             }}
           >
-            從第 {initial.pick + 1} 緯繼續
+            {initial.pick === count ? '維持已織完' : `從第 ${initial.pick + 1} 緯繼續`}
           </button>
           <button
             type="button"
@@ -240,11 +247,28 @@ function WeaveSession({
               setPreparing(false)
             }}
           >
-            {pick === 0 ? '開始織第 1 緯' : `繼續織第 ${pick + 1} 緯`}
+            {pick === 0 ? '開始織第 1 緯' : pick === count ? '回到已織完' : `繼續織第 ${pick + 1} 緯`}
           </button>
         </div>
         <TieupTable plan={plan} />
         <ThreadingTable plan={plan} />
+      </main>
+    )
+
+  if (pick === count)
+    return (
+      <main className="weave message">
+        {nav}
+        {banners}
+        <h1>已織完</h1>
+        <p className="big" role="status" data-testid="finished">
+          全部 {count} 緯都織好了。
+        </p>
+        <div className="row">
+          <button type="button" disabled={readOnly} onClick={() => goTo(target.current - 1)}>
+            上一緯
+          </button>
+        </div>
       </main>
     )
 
@@ -254,9 +278,9 @@ function WeaveSession({
       {nav}
       {banners}
       <p className="pick" aria-live="polite">
-        第 <b data-testid="pick">{now.pick}</b> 緯<small>／共 {last + 1} 緯</small>
+        第 <b data-testid="pick">{now.pick}</b> 緯<small>／共 {count} 緯</small>
       </p>
-      <progress max={last + 1} value={now.pick} aria-label="織布進度" />
+      <progress max={count} value={pick} aria-label="織布進度" />
       <div className="now">
         <div className="treadle-now">
           <span>踏板</span>
@@ -295,10 +319,10 @@ function WeaveSession({
         <button
           type="button"
           className="primary"
-          disabled={pick === last || readOnly}
+          disabled={readOnly}
           onClick={() => goTo(target.current + 1)}
         >
-          下一緯
+          {pick === last ? '織完了' : '下一緯'}
         </button>
       </div>
     </main>

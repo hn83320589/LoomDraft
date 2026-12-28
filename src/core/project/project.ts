@@ -17,7 +17,7 @@ export interface Project extends ProjectContent {
 
 /** 織布進度，以及當時織布單的指紋；指紋為空字串代表沒有可比對的內容。 */
 export interface ProgressMark {
-  /** 目前要織的那一緯，從 0 開始。設計改短後可能超過總緯數。 */
+  /** 目前要織的那一緯，從 0 開始，也就是已經織好的緯數。等於總緯數代表已織完；設計改短後可能更大。 */
   readonly pick: number
   /** 整份織布單的指紋。 */
   readonly planPrint: string

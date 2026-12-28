@@ -4,6 +4,7 @@ import { findLiftable } from '../../src/core/analyze/layers'
 import { minimumFor } from '../../src/core/derive/derive'
 import { computeCloth } from '../../src/core/draft/cloth'
 import { padToLoom } from '../../src/core/draft/draft'
+import { MAX_PICKS } from '../../src/core/draft/types'
 import { buildWeavingPlan } from '../../src/core/loom/plan'
 import { fromJson, toJson } from '../../src/core/project/json'
 import { cleanName, contentOf } from '../../src/core/project/project'
@@ -41,6 +42,11 @@ describe('JSON 專案檔', () => {
 
   it('設計改短後，進度超過總緯數的檔案仍能匯入，由織布模式提示', () => {
     const progress = { pick: 60, planPrint: 'a', wovenPrint: 'b' }
+    expect(fromJson(toJson(twill, progress))).toMatchObject({ ok: true, progress })
+  })
+
+  it('最大的布織完之後，匯出的檔案仍能匯入', () => {
+    const progress = { pick: MAX_PICKS, planPrint: 'a', wovenPrint: 'a' }
     expect(fromJson(toJson(twill, progress))).toMatchObject({ ok: true, progress })
   })
 
