@@ -1,0 +1,745 @@
+:root {
+  /* 取自植物染：靛、茜、梔子、藍綠。 */
+  --ground: #e6eaef;
+  --paper: #ffffff;
+  --ink: #16202c;
+  --muted: #5a6673;
+  --line: #c5cdd6;
+  --indigo: #1f3a6e;
+  --indigo-soft: #dfe7f3;
+  --madder: #b0202a;
+  --weld: #8a5a00;
+  --leaf: #00695a;
+  --focus: #0b63ce;
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--ground);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+.button,
+input {
+  font: inherit;
+  color: inherit;
+  min-height: 34px;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+}
+button,
+.button {
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+button:hover:not(:disabled),
+.button:hover {
+  border-color: var(--indigo);
+}
+button:disabled {
+  color: #8b95a1;
+  background: #f2f4f7;
+  cursor: default;
+}
+.primary {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+.danger {
+  background: var(--madder);
+  border-color: var(--madder);
+  color: #fff;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+input[aria-invalid="true"] {
+  border-color: var(--madder);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.spacer {
+  flex: 1;
+}
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.bad {
+  color: var(--madder);
+}
+.warn {
+  color: var(--weld);
+}
+.ok {
+  color: var(--leaf);
+}
+.banner {
+  padding: 8px 12px;
+  background: var(--paper);
+  border-left: 4px solid currentColor;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.loading {
+  padding: 40px;
+}
+.swatch {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 1px solid rgb(0 0 0 / 35%);
+  vertical-align: -0.12em;
+  margin-right: 5px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.swatch.front {
+  background: #d3262e;
+}
+.swatch.back {
+  background: #e08a00;
+}
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.field input {
+  width: 84px;
+}
+.field > p {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+.check input {
+  min-height: 0;
+  width: 18px;
+  height: 18px;
+}
+
+/* 首頁 */
+.home {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  display: grid;
+  gap: 32px;
+}
+.home h1 {
+  font-size: 34px;
+  letter-spacing: -0.01em;
+  color: var(--indigo);
+}
+.home h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+  margin-bottom: 16px;
+}
+.cards > li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  gap: 2px;
+  width: 100%;
+  padding: 11px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
+}
+.cards > li > .card:only-child {
+  height: 100%;
+}
+.card:hover {
+  border-color: var(--indigo);
+}
+.card strong {
+  font-size: 16px;
+  margin-top: 6px;
+}
+.cloth-preview {
+  max-width: 100%;
+  display: block;
+}
+.import {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+.import-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.diagnostics {
+  max-height: 220px;
+  overflow: auto;
+  font-size: 14px;
+}
+
+/* 編輯器 */
+.editor {
+  height: 100dvh;
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) 320px;
+  grid-template-areas: "toolbar toolbar" "extra extra" "work panel" "status status";
+}
+.toolbar {
+  grid-area: toolbar;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 7px 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.toolbar .back {
+  color: var(--indigo);
+  padding: 6px 4px;
+}
+.toolbar .title {
+  width: 150px;
+  font-weight: 600;
+}
+.choice {
+  display: inline-flex;
+}
+.choice button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.choice button:first-of-type {
+  border-radius: 4px 0 0 4px;
+}
+.choice button:last-of-type {
+  border-radius: 0 4px 4px 0;
+}
+.choice [aria-pressed="true"] {
+  background: var(--indigo-soft);
+  border-color: var(--indigo);
+  color: var(--indigo);
+  font-weight: 600;
+  z-index: 1;
+}
+.editor > .banner {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  z-index: 2;
+}
+.selection-bar {
+  grid-area: extra;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--indigo-soft);
+}
+.selection-bar .field input {
+  width: 56px;
+}
+.workspace {
+  grid-area: work;
+  position: relative;
+  padding: 10px;
+  min-width: 0;
+}
+.editor-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.notice {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  max-width: 420px;
+  padding: 6px 6px 6px 14px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notice button {
+  background: transparent;
+  border: 0;
+}
+.panel {
+  grid-area: panel;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.tabs [aria-selected="true"] {
+  border-bottom-color: var(--indigo);
+  color: var(--indigo);
+  font-weight: 600;
+}
+.panel-body {
+  overflow: auto;
+  padding: 14px;
+}
+.panel section {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.panel h3 {
+  font-size: 16px;
+}
+.panel .field label {
+  flex: 1;
+}
+.stale {
+  opacity: 0.55;
+}
+.threads {
+  color: var(--ink);
+  max-height: 110px;
+  overflow: auto;
+  word-break: break-all;
+}
+.panel .bad {
+  display: grid;
+  gap: 6px;
+}
+.panel p.bad {
+  display: block;
+}
+.panel button {
+  justify-self: start;
+}
+.float-list {
+  height: 306px;
+  overflow: auto;
+  border: 1px solid var(--line);
+}
+.float-list ul {
+  position: relative;
+}
+.float-list li {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.float-list button {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  padding: 0 6px;
+  justify-content: flex-start;
+}
+.float-list [aria-current="true"] {
+  background: var(--indigo-soft);
+  font-weight: 600;
+}
+.palette li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+}
+.palette .active {
+  border-color: var(--indigo);
+}
+.palette .pick-color {
+  width: 34px;
+}
+.palette input:not([type="color"]) {
+  flex: 1;
+  min-width: 0;
+}
+.palette input[type="color"] {
+  width: 44px;
+  padding: 2px;
+}
+.yarn {
+  width: 100%;
+  border-collapse: collapse;
+}
+.yarn th,
+.yarn td {
+  text-align: right;
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.yarn th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+.yarn tfoot {
+  font-weight: 700;
+}
+.status {
+  grid-area: status;
+  display: flex;
+  gap: 20px;
+  padding: 5px 14px;
+  background: var(--indigo);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.status .bad {
+  background: #fff;
+  padding: 0 8px;
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .editor {
+    height: auto;
+    grid-template: auto auto 70vh auto auto / minmax(0, 1fr);
+    grid-template-areas: "toolbar" "extra" "work" "status" "panel";
+  }
+}
+
+/* 織布模式：隔著織機也要看得清楚。 */
+.weave {
+  min-height: 100dvh;
+  padding: 14px clamp(14px, 3vw, 36px) 20px;
+  background: var(--paper);
+  font-size: 18px;
+}
+.weave button,
+.weave .button {
+  min-height: 48px;
+  padding: 6px 18px;
+}
+.weave-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.weave.message,
+.weave.prepare {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.weave .big {
+  font-size: 24px;
+  max-width: 40em;
+}
+.weave.step {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.4vh, 16px);
+}
+.pick {
+  font-size: clamp(26px, 5vh, 46px);
+  text-align: center;
+  line-height: 1.1;
+}
+.pick b {
+  font-size: 1.7em;
+  color: var(--indigo);
+}
+.pick small {
+  color: var(--muted);
+  font-size: 0.6em;
+}
+.weave progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--indigo);
+}
+.now {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8vw;
+}
+.now > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.now span {
+  font-size: clamp(20px, 3.4vh, 32px);
+}
+.treadle-now b {
+  font-size: clamp(110px, 30vh, 300px);
+  line-height: 0.95;
+}
+.yarn-now .yarn-name {
+  display: grid;
+  justify-items: center;
+  font-weight: 700;
+  gap: 8px;
+}
+.yarn-now .swatch {
+  width: clamp(90px, 20vh, 190px);
+  height: clamp(90px, 20vh, 190px);
+  margin: 0;
+}
+.treadle-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.treadle-row li {
+  flex: 1;
+  max-width: 74px;
+  text-align: center;
+  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-bottom-width: 5px;
+  color: var(--muted);
+}
+.treadle-row .on {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+  font-weight: 700;
+}
+.next {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.next h2 {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.next ol {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.next li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+  font-size: 20px;
+}
+.next small {
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+.controls > button {
+  flex: 1;
+  min-height: 76px;
+  font-size: 26px;
+}
+.controls > .primary {
+  flex: 2;
+}
+@media (max-width: 640px) {
+  .next {
+    display: block;
+  }
+  .next ol {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .controls {
+    flex-wrap: wrap;
+  }
+  .controls .field {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .treadle-row {
+    gap: 3px;
+  }
+}
+
+/* 織布單 */
+.weave table,
+.sheet table {
+  border-collapse: collapse;
+}
+.weave th,
+.weave td,
+.sheet th,
+.sheet td {
+  border: 1px solid var(--line);
+  padding: 4px 9px;
+  text-align: left;
+}
+.weave section,
+.sheet section {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.weave .next {
+  justify-items: stretch;
+}
+.tieup td {
+  font-size: 1.25em;
+  font-weight: 700;
+}
+.threading .shaft {
+  text-align: center;
+  font-weight: 700;
+  min-width: 2em;
+}
+.runs span {
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.sheet {
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 16px;
+  background: #fff;
+  display: grid;
+  gap: 16px;
+}
+.sheet section {
+  justify-items: stretch;
+}
+.pick-columns {
+  columns: 4;
+  column-gap: 5mm;
+}
+.pick-columns table {
+  width: 100%;
+  break-inside: avoid;
+  margin-bottom: 4mm;
+  font-size: 13px;
+}
+.pick-columns th,
+.pick-columns td {
+  padding: 1px 5px;
+}
+.pick-columns .treadle {
+  font-weight: 700;
+  text-align: center;
+  font-size: 1.15em;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  :root {
+    background: #fff;
+    font-size: 11pt;
+  }
+  .no-print {
+    display: none;
+  }
+  .sheet {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+  .sheet section {
+    display: block;
+    margin-top: 6mm;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}
