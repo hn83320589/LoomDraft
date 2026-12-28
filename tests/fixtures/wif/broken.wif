@@ -1,0 +1,39 @@
+[WIF]
+Version=1.1
+Date=December 28, 2026
+Developers=https://github.com/hn83320589/LoomDraft
+Source Program=LoomDraft fixtures
+
+[CONTENTS]
+WEAVING=true
+WARP=true
+WEFT=true
+THREADING=true
+TIEUP=true
+TREADLING=true
+
+[WEAVING]
+Shafts=4
+Treadles=4
+Rising Shed=true
+
+[WARP]
+Threads=4
+
+[WEFT]
+Threads=4
+
+[THREADING]
+1=1
+2=兩片
+3=3
+4=9
+
+[TIEUP]
+1=1,2
+2=2,,3
+
+[TREADLING]
+1=1
+2=2
+3=

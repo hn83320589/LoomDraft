@@ -1,0 +1,47 @@
+[WIF]
+Version=1.1
+Date=December 28, 2026
+Developers=https://github.com/hn83320589/LoomDraft
+Source Program=LoomDraft fixtures
+
+[CONTENTS]
+WEAVING=1
+WARP=1
+WEFT=1
+THREADING=1
+TIEUP=1
+TREADLING=1
+COLOR TABLE=0
+NOTES=0
+
+[WEAVING]
+Shafts=4
+Treadles=4
+Rising Shed=1
+
+[WARP]
+Threads=6
+
+[WEFT]
+Threads=5
+
+[THREADING]
+; 沒有第 6 根：依規格保留預設值 0，代表沒有穿綜
+1=1
+2=2
+3=3
+4=4
+5=3
+
+[TIEUP]
+1=1,2
+2=2,3
+3=3,4
+4=1
+
+[TREADLING]
+1=1
+2=2
+3=3
+4=4
+5=1

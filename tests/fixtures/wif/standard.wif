@@ -1,0 +1,83 @@
+[WIF]
+Version=1.1
+Date=December 28, 2026
+Developers=https://github.com/hn83320589/LoomDraft
+Source Program=LoomDraft fixtures
+
+[CONTENTS]
+COLOR PALETTE=true
+TEXT=true
+WEAVING=true
+WARP=true
+WEFT=true
+COLOR TABLE=true
+THREADING=true
+TIEUP=true
+TREADLING=true
+WARP COLORS=true
+WEFT COLORS=true
+
+[COLOR PALETTE]
+Entries=3
+Range=0,255
+
+[TEXT]
+Title=標準寫法
+
+[WEAVING]
+Shafts=4
+Treadles=4
+Rising Shed=true
+
+[WARP]
+Threads=6
+Color=1
+Units=Centimeters
+Spacing=0.125
+
+[WEFT]
+Threads=5
+Color=2
+Units=Inches
+Spacing=0.05
+
+[COLOR TABLE]
+1=255,0,0
+2=0,255,0
+3=0,0,255
+
+[THREADING]
+1=1
+2=2
+3=3
+4=4
+5=3
+6=2
+
+[TIEUP]
+1=1,2
+2=2,3
+3=3,4
+4=1
+
+[TREADLING]
+1=1
+2=2
+3=3
+4=4
+5=1
+
+[WARP COLORS]
+1=1
+2=1
+3=3
+4=3
+5=1
+6=1
+
+[WEFT COLORS]
+1=2
+2=2
+3=3
+4=2
+5=2

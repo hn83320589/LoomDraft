@@ -1,0 +1,83 @@
+[WEFT COLORS]
+5=2
+4=2
+3=3
+2=2
+1=2
+
+[WARP COLORS]
+6=1
+5=1
+4=3
+3=3
+2=1
+1=1
+
+[TREADLING]
+5=1
+4=4
+3=3
+2=2
+1=1
+
+[TIEUP]
+4=1
+3=3,4
+2=2,3
+1=1,2
+
+[THREADING]
+6=2
+5=3
+4=4
+3=3
+2=2
+1=1
+
+[COLOR TABLE]
+3=0,0,255
+2=0,255,0
+1=255,0,0
+
+[WEFT]
+Spacing=0.05
+Units=Inches
+Color=2
+Threads=5
+
+[WARP]
+Spacing=0.125
+Units=Centimeters
+Color=1
+Threads=6
+
+[WEAVING]
+Rising Shed=true
+Treadles=4
+Shafts=4
+
+[TEXT]
+Title=區段與鍵的順序顛倒
+
+[COLOR PALETTE]
+Range=0,255
+Entries=3
+
+[CONTENTS]
+WEFT COLORS=true
+WARP COLORS=true
+TREADLING=true
+TIEUP=true
+THREADING=true
+COLOR TABLE=true
+WEFT=true
+WARP=true
+WEAVING=true
+TEXT=true
+COLOR PALETTE=true
+
+[WIF]
+Source Program=LoomDraft fixtures
+Developers=https://github.com/hn83320589/LoomDraft
+Date=December 28, 2026
+Version=1.1

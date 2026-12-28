@@ -149,6 +149,31 @@ function filterAxis(cells: number, origin: number, scale: number, size: number):
   return { from, to, start, weights, cover }
 }
 
+/** sum += Σ 權重 × 橫列。一次合併四列，減少反覆讀寫 sum 的次數。 */
+function addLines(
+  sum: Float32Array,
+  mix: readonly (readonly [number, number])[],
+  lines: readonly Float32Array[],
+) {
+  let i = 0
+  for (; i + 4 <= mix.length; i += 4) {
+    const a = lines[mix[i][0]]
+    const b = lines[mix[i + 1][0]]
+    const c = lines[mix[i + 2][0]]
+    const d = lines[mix[i + 3][0]]
+    const wa = mix[i][1]
+    const wb = mix[i + 1][1]
+    const wc = mix[i + 2][1]
+    const wd = mix[i + 3][1]
+    for (let x = 0; x < sum.length; x++) sum[x] += wa * a[x] + wb * b[x] + wc * c[x] + wd * d[x]
+  }
+  for (; i < mix.length; i++) {
+    const [index, w] = mix[i]
+    const line = lines[index]
+    for (let x = 0; x < sum.length; x++) sum[x] += w * line[x]
+  }
+}
+
 /**
  * 縮小顯示。布面可拆成「穿綜 × 綁綜 × 踏序」，所以先把每種橫列壓縮到像素寬，
  * 再依每列像素涵蓋的緯加權相加，不必逐格走訪整塊布。
@@ -227,10 +252,7 @@ function minify(
   const sum = new Float32Array(width * channels)
   for (let y = 0; y < height; y++) {
     sum.fill(0)
-    for (const [index, w] of mixes[y]) {
-      const line = lines[index]
-      for (let x = 0; x < sum.length; x++) sum[x] += w * line[x]
-    }
+    addLines(sum, [...mixes[y]], lines)
     const coverY = ay.cover[y]
     const base = y * width
     for (let x = 0; x < width; x++) {

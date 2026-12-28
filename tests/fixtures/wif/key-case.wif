@@ -1,0 +1,83 @@
+[wif]
+vErSiOn = 1.1
+dAtE = December 28, 2026
+dEvElOpErS = https://github.com/hn83320589/LoomDraft
+sOuRcE PrOgRaM = LoomDraft fixtures
+
+[contents]
+cOlOr pAlEtTe = TRUE
+tExT = TRUE
+wEaViNg = TRUE
+wArP = TRUE
+wEfT = TRUE
+cOlOr tAbLe = TRUE
+tHrEaDiNg = TRUE
+tIeUp = TRUE
+tReAdLiNg = TRUE
+wArP CoLoRs = TRUE
+wEfT CoLoRs = TRUE
+
+[color palette]
+eNtRiEs = 3
+rAnGe = 0,255
+
+[text]
+tItLe = 大小寫混用
+
+[weaving]
+sHaFtS = 4
+tReAdLeS = 4
+rIsInG ShEd = TRUE
+
+[warp]
+tHrEaDs = 6
+cOlOr = 1
+uNiTs = Centimeters
+sPaCiNg = 0.125
+
+[weft]
+tHrEaDs = 5
+cOlOr = 2
+uNiTs = Inches
+sPaCiNg = 0.05
+
+[color table]
+1 = 255,0,0
+2 = 0,255,0
+3 = 0,0,255
+
+[threading]
+1 = 1
+2 = 2
+3 = 3
+4 = 4
+5 = 3
+6 = 2
+
+[tieup]
+1 = 1,2
+2 = 2,3
+3 = 3,4
+4 = 1
+
+[treadling]
+1 = 1
+2 = 2
+3 = 3
+4 = 4
+5 = 1
+
+[warp colors]
+1 = 1
+2 = 1
+3 = 3
+4 = 3
+5 = 1
+6 = 1
+
+[weft colors]
+1 = 2
+2 = 2
+3 = 3
+4 = 2
+5 = 2
