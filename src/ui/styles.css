@@ -516,6 +516,8 @@ input[aria-invalid="true"] {
 .weave.message,
 .weave.prepare {
   display: grid;
+  /* 穿綜表比手機寬，不能讓它把提示文字一起撐出畫面。 */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-content: start;
 }
@@ -548,6 +550,8 @@ input[aria-invalid="true"] {
   accent-color: var(--indigo);
 }
 .now {
+  /* 裡面的大字依這一塊實際剩下的高度縮放，畫面再擠也不會疊到上下的內容。 */
+  container-type: size;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -564,7 +568,7 @@ input[aria-invalid="true"] {
   font-size: clamp(20px, 3.4vh, 32px);
 }
 .treadle-now b {
-  font-size: clamp(110px, 30vh, 300px);
+  font-size: min(30vh, 300px, 100cqh - 56px);
   line-height: 0.95;
 }
 .yarn-now .yarn-name {
@@ -574,8 +578,8 @@ input[aria-invalid="true"] {
   gap: 8px;
 }
 .yarn-now .swatch {
-  width: clamp(90px, 20vh, 190px);
-  height: clamp(90px, 20vh, 190px);
+  width: min(20vh, 190px, 100cqh - 96px);
+  height: min(20vh, 190px, 100cqh - 96px);
   margin: 0;
 }
 .treadle-row {
@@ -653,8 +657,16 @@ input[aria-invalid="true"] {
     order: 3;
     flex-basis: 100%;
   }
+  /* 手機高度有限：踏板號碼已有大字，把位置讓給大字。 */
   .treadle-row {
-    gap: 3px;
+    display: none;
+  }
+  .weave.step {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .now {
+    min-height: 140px;
   }
 }
 

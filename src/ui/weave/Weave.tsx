@@ -5,6 +5,7 @@ import { getProgress, type Progress, putProgress, storageMessage } from '../../s
 import { NumberField } from '../NumberField'
 import { hrefFor } from '../route'
 import { PickTable, ThreadingTable, TieupTable, Yarn } from './PlanTables'
+import { useWakeLock } from './useWakeLock'
 
 export function usePlan(project: Project) {
   return useMemo(() => buildWeavingPlan(project.draft), [project])
@@ -107,6 +108,7 @@ function WeaveSession({
   const queue = useRef<Promise<void>>(Promise.resolve())
   const planPrint = useMemo(() => planFingerprint(plan), [plan])
   const last = plan.picks.length - 1
+  const wakeLock = useWakeLock()
 
   const goTo = useCallback(
     (next: number): Promise<void> => {
@@ -156,6 +158,16 @@ function WeaveSession({
         </p>
       )}
       {readOnly && <p className="banner warn">這個專案正在另一個分頁開啟，進度只能在那個分頁更新。</p>}
+      {wakeLock === 'off' && (
+        <p className="banner warn" data-testid="wake-lock">
+          螢幕可能會自動變暗，請點一下畫面。提示沒有消失時，請關閉省電模式或延長自動鎖定時間。
+        </p>
+      )}
+      {wakeLock === 'unsupported' && (
+        <p className="banner warn" data-testid="wake-lock">
+          這個瀏覽器不支援螢幕常亮，請先延長自動鎖定時間。
+        </p>
+      )}
     </>
   )
   const nav = (

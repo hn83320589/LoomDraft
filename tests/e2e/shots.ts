@@ -28,7 +28,8 @@ test('配色布面', async ({ page }) => {
   await page.screenshot({ path: `${dir}/color.png` })
 })
 
-test('織布模式', async ({ page }) => {
+test('織布模式', async ({ page, context }) => {
+  await context.grantPermissions(['screen-wake-lock'])
   await openSample(page, 'houndstooth')
   await saved(page)
   await page.getByRole('link', { name: '織布' }).click()
