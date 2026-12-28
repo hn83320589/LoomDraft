@@ -8,11 +8,34 @@ export function withCloth(d: Draft, cloth: Cloth): Draft {
   return { ...d, ...padToLoom(deriveFromCloth(cloth, d)) }
 }
 
-function cycle(values: Uint16Array, length: number): Uint16Array {
-  return Uint16Array.from({ length }, (_, i) => values[i % values.length])
+/** 最短循環的長度：每一項都與往前這麼多項的那一項相同。完全沒有重複時就是總長度。 */
+function shortestCycle(values: Uint16Array): number {
+  // KMP 失敗函數：border[i] 是前 i + 1 項中，開頭與結尾相同的最長一段（不含整段本身）。
+  const border = new Uint16Array(values.length)
+  for (let i = 1, k = 0; i < values.length; i++) {
+    while (k > 0 && values[i] !== values[k]) k = border[k - 1]
+    if (values[i] === values[k]) k++
+    border[i] = k
+  }
+  return values.length - border[values.length - 1]
 }
 
-/** 改變布面大小；變大時沿續原本的循環，變小時從尾端移除。 */
+function extend(values: Uint16Array, length: number): Uint16Array {
+  const cycle = shortestCycle(values)
+  return Uint16Array.from({ length }, (_, i) => values[i < values.length ? i : i % cycle])
+}
+
+/** 加大時，哪些部分的循環沒有完整出現兩次，延伸出來的內容只能算推測。 */
+export function guessedFields(d: Draft, warps: number, picks: number): ThreadArray[] {
+  const guessed = (field: ThreadArray, length: number) =>
+    length > d[field].length && shortestCycle(d[field]) * 2 > d[field].length
+  return [
+    ...(['threading', 'warpColors'] as const).filter((f) => guessed(f, warps)),
+    ...(['treadling', 'weftColors'] as const).filter((f) => guessed(f, picks)),
+  ]
+}
+
+/** 改變布面大小；變大時從最短的循環接續下去，變小時從尾端移除。 */
 export function resizeDraft(d: Draft, warps: number, picks: number): Draft {
   if (!Number.isInteger(warps) || warps < 1 || warps > MAX_WARPS)
     throw new RangeError(`經紗必須是 1 到 ${MAX_WARPS} 根`)
@@ -21,10 +44,10 @@ export function resizeDraft(d: Draft, warps: number, picks: number): Draft {
   if (warps === d.threading.length && picks === d.treadling.length) return d
   return {
     ...d,
-    threading: cycle(d.threading, warps),
-    warpColors: cycle(d.warpColors, warps),
-    treadling: cycle(d.treadling, picks),
-    weftColors: cycle(d.weftColors, picks),
+    threading: extend(d.threading, warps),
+    warpColors: extend(d.warpColors, warps),
+    treadling: extend(d.treadling, picks),
+    weftColors: extend(d.weftColors, picks),
   }
 }
 

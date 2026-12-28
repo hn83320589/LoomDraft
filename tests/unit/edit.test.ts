@@ -3,6 +3,7 @@ import { computeCloth } from '../../src/core/draft/cloth'
 import { padToLoom, tieupToLists } from '../../src/core/draft/draft'
 import {
   applyColorSequence,
+  guessedFields,
   parseColorSequence,
   resizeDraft,
   setThreads,
@@ -148,10 +149,50 @@ describe('尺寸與配色', () => {
   it('加大時沿續循環，縮小時從尾端移除，超過上限時拒絕', () => {
     const big = resizeDraft(base, 9, 7)
     expect([...big.threading]).toEqual([0, 1, 2, 3, 2, 1, 0, 1, 2])
-    expect([...big.treadling]).toEqual([0, 1, 2, 3, 0, 0, 1])
+    expect([...big.treadling]).toEqual([0, 1, 2, 3, 0, 1, 2])
     expect([...resizeDraft(big, 6, 5).threading]).toEqual([...base.threading])
     expect(() => resizeDraft(base, 2001, 5)).toThrow('2000')
     expect(() => resizeDraft(base, 6, 0)).toThrow('5000')
+  })
+
+  it('布面大小不是循環的整數倍時，加大仍接續循環，不會在接縫處斷開', () => {
+    const point = SAMPLES.find((s) => s.id === 'point-twill')!.content.draft
+    const motif = [...point.threading.slice(0, 14)]
+    expect(point.threading.length % 14).not.toBe(0)
+    expect([...resizeDraft(point, 80, 56).threading]).toEqual(
+      Array.from({ length: 80 }, (_, i) => motif[i % 14]),
+    )
+    const twill = SAMPLES.find((s) => s.id === 'twill')!.content.draft
+    expect(resizeDraft(resizeDraft(twill, 6, 6), 48, 48)).toEqual(twill)
+  })
+
+  it('任何至少出現兩次的循環，加大後都與一開始就織這麼大相同，而且不算推測', () => {
+    forAll(
+      500,
+      (r) => {
+        const motif = Array.from({ length: r.int(1, 12) }, () => r.int(0, 3))
+        const from = r.int(motif.length * 2, motif.length * 5)
+        return { motif, from, to: from + r.int(1, 60) }
+      },
+      ({ motif, from, to }) => {
+        const weave = (n: number) =>
+          draftOf(
+            Array.from({ length: n }, (_, i) => motif[i % motif.length]),
+            [[0]],
+            [0],
+            4,
+          )
+        const d = weave(from)
+        expect([...resizeDraft(d, to, 1).threading]).toEqual([...weave(to).threading])
+        expect(guessedFields(d, to, 1)).toEqual([])
+      },
+    )
+  })
+
+  it('循環沒有出現兩次時，指出哪些部分是推測的；沒有加大的方向不列', () => {
+    expect(guessedFields(base, 9, 7)).toEqual(['threading', 'treadling'])
+    expect(guessedFields(base, 9, 5)).toEqual(['threading'])
+    expect(guessedFields(base, 4, 3)).toEqual([])
   })
 
   it('配色序列重複套用到指定範圍', () => {

@@ -2,7 +2,13 @@ import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'rea
 import { type FloatKind, type FloatReport, floatAt } from '../../core/analyze/floats'
 import { simplify } from '../../core/derive/derive'
 import { padToLoom } from '../../core/draft/draft'
-import { applyColorSequence, parseColorSequence, resizeDraft } from '../../core/draft/edit'
+import {
+  applyColorSequence,
+  guessedFields,
+  parseColorSequence,
+  resizeDraft,
+  type ThreadArray,
+} from '../../core/draft/edit'
 import { MAX_PICKS, MAX_WARPS, STUDIO_LOOM } from '../../core/draft/types'
 import type { LoomFit } from '../../core/loom/fit'
 import { toHex } from '../../core/project/project'
@@ -345,10 +351,27 @@ export function ColorPanel({ session }: { session: EditorSession }) {
   )
 }
 
+const FIELD_NAMES: Record<ThreadArray, string> = {
+  threading: '穿綜',
+  treadling: '踏序',
+  warpColors: '經紗配色',
+  weftColors: '緯紗配色',
+}
+
 export function SizePanel({ session }: { session: EditorSession }) {
   const draft = useStore(session.store, (s) => s.history.present)
   const warps = draft.threading.length
   const picks = draft.treadling.length
+  const resize = (toWarps: number, toPicks: number) => {
+    const guessed = guessedFields(draft, toWarps, toPicks).map((f) => FIELD_NAMES[f])
+    const seam = toWarps > warps ? `第 ${warps + 1} 根經紗` : `第 ${picks + 1} 緯`
+    session.commit(
+      resizeDraft(draft, toWarps, toPicks),
+      guessed.length > 0
+        ? `${guessed.join('、')}的循環沒有完整出現兩次，${seam}起是推測的，請檢查接縫。`
+        : null,
+    )
+  }
   return (
     <section>
       <h3>布面大小</h3>
@@ -358,7 +381,7 @@ export function SizePanel({ session }: { session: EditorSession }) {
         min={1}
         max={MAX_WARPS}
         integer
-        onCommit={(n) => session.commit(resizeDraft(draft, n, picks))}
+        onCommit={(n) => resize(n, picks)}
       />
       <NumberField
         label={`緯紗根數（1–${MAX_PICKS}）`}
@@ -366,9 +389,9 @@ export function SizePanel({ session }: { session: EditorSession }) {
         min={1}
         max={MAX_PICKS}
         integer
-        onCommit={(n) => session.commit(resizeDraft(draft, warps, n))}
+        onCommit={(n) => resize(warps, n)}
       />
-      <p className="hint">加大時會沿續現有的循環；縮小時從右側與上方移除。</p>
+      <p className="hint">加大時會接續現有的循環，循環不明確時會提示接縫位置；縮小時從右側與上方移除。</p>
     </section>
   )
 }

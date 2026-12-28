@@ -115,6 +115,25 @@ test('浮線逐一跳轉：先列正面，跳到背面浮線時自動翻面', as
   await expect(page.getByTestId('floats').getByRole('listitem').first()).toBeInViewport()
 })
 
+test('加大布面會接續循環；循環不明確時提示接縫位置', async ({ page }) => {
+  await openSample(page, 'point-twill')
+  const status = await page.getByTestId('check-status').textContent()
+  await page.getByRole('tab', { name: '尺寸' }).click()
+  const resize = async (label: RegExp, n: number) => {
+    await page.getByLabel(label).fill(String(n))
+    await page.getByLabel(label).press('Enter')
+    await saved(page)
+  }
+  const seam = page.getByRole('status').filter({ hasText: '推測' })
+  await resize(/經紗根數/, 80)
+  await expect(page.getByTestId('check-status')).toHaveText(status!)
+  await expect(seam).toHaveCount(0)
+  await resize(/經紗根數/, 10)
+  await resize(/經紗根數/, 40)
+  await expect(seam).toContainText('第 11 根經紗起')
+  await expect(seam).toContainText('穿綜')
+})
+
 test('匯入損壞的 WIF：指出區段與鍵值，不建立專案', async ({ page }) => {
   await page.goto('./')
   await importFile(page, 'tests/fixtures/wif/broken.wif')
